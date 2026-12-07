@@ -35,6 +35,76 @@ volume names such as `Series - Ch. 12.pdf`, `Series Ch. 12-15.pdf`, or
 `Series Vol. 03.pdf`. Mangarr keeps the original PDFs in place and marks
 matched chapters as owned. Use **Files** to map any unmatched PDFs by hand.
 
+## Fixing a wrong match
+
+A series' cover, title, description and chapter list come from its
+MangaUpdates (or AniList) entry. If the cover is wrong, or files can't be
+mapped because the chapter list is too short, the series is probably matched to
+another manga with a similar name.
+
+Use **Fix Match** on the series page: search MangaUpdates or AniList (try
+another name if needed), pick the entry by its cover, year and chapter count,
+and confirm. By default Mangarr also forgets the download-source links (they
+were found with the old titles; the refresh finds them again) and removes
+chapter rows that have no file. Files and the folder are not changed. The
+series is then refreshed and its folder rescanned. An entry already used by
+another series in your library can't be picked twice.
+
+### Series identity (automatic)
+
+Mangarr checks each series' MangaUpdates match on its own, without searching
+by title:
+
+- **MangaBaka** is asked which catalog record has that MangaUpdates ID. That
+  gives every other name the series goes by (Korean, Japanese, fan
+  translations) and its AniList and MyAnimeList IDs.
+- **Kavita**, if connected, is asked what its own metadata match is for the
+  series' folder (Kavita+ matches through MangaBaka too).
+
+If both agree, or MangaBaka has the entry and the files fit it, the identity
+is **confirmed**: the series page shows "Identity confirmed", and MangaBaka's
+names are used when linking download sources. If Kavita matched the folder to
+a different series, it's a **conflict** and appears under **System → Needs
+Attention** with **Use Kavita's match** (it asks you to confirm before switching)
+next to Fix Match and Match is right. Series that MangaBaka doesn't know stay
+**unverified** and are left as they are. Series matched only to AniList (no
+MangaUpdates ID) can't be looked up and are counted separately as **without a
+MangaUpdates ID**.
+
+The check runs in the background (a batch every 6 hours, starting 10 minutes
+after startup; the first pass over a large library takes a while because
+MangaBaka is asked slowly, well under its rate limit). Each series is checked
+again after 30 days or when its match changes. **Check now** on Needs
+Attention starts it at once. It never changes a match by itself. Works
+without Kavita; MangaBaka data is credited to MangaBaka and the catalogs it
+draws from.
+
+### Match Check
+
+Mangarr flags a series that is probably matched to the wrong entry when:
+
+- you have chapters well beyond the entry's chapter count (more than 10, or a
+  quarter, past it). The count is the higher of the one saved when the series
+  was added and MangaBaka's current count, since the saved one goes stale for
+  ongoing series. When the folder (or the site the files came from) is one of
+  the entry's names and no linked site disagrees, this alone doesn't flag the
+  series (entry counts are often stale or count volumes); it is shown as a
+  note. Entries listing 5 chapters or fewer are still flagged;
+- most of its linked sites call it a name the entry doesn't list;
+- its folder name isn't one of the entry's names (only the folder's own name
+  counts, even when the series folder is stored as a full path);
+- the site its files came from (see [Root folders](#root-folders)) calls it a
+  name the entry doesn't list, or no longer lists it.
+
+Flagged series show a warning on the series page and are listed under **System
+→ Needs Attention**, and **System → Status** shows how many there are. For each,
+use **Choose a different entry** (Fix Match), or **Keep this match** if the entry is
+correct (**Open entry** shows it on MangaUpdates or AniList); the warning
+then stays away until the series is matched to a different entry. Picking an
+entry with Fix Match counts as confirming it. Series the identity check
+confirmed are not listed. An unverified series shows the specific problems
+next to its identity status.
+
 ## Root folders
 
 Add root folders under **Settings → Root Folders**. Each root folder can:
@@ -44,6 +114,14 @@ Add root folders under **Settings → Root Folders**. Each root folder can:
   type, which keeps, for example, black-and-white manga and color manhwa in
   separate folders;
 - have its own **naming templates** (blank fields use the global templates).
+- say which source its files **came from**. Suwayomi saves each site's series
+  in a folder named after the site (`/media/suwayomi/Asura Scans (EN)`), so a
+  series folder there carries that site's exact title. **Automatic** (the
+  default) picks the selected Suwayomi source named like the root folder;
+  choose **No single source** for folders such as an FMD2 manga folder that mix
+  sites. Mangarr then searches that source by the series' folder name first
+  when linking, and Match Check warns when that site uses a name the
+  metadata entry doesn't know or no longer lists the series.
 
 **System → Status** shows the disk space of each root folder and warns when a
 root folder or network share is unavailable.
@@ -95,6 +173,26 @@ chapter-by-chapter changes:
   second click to confirm.
 
 Volumes marked with **These volumes are correct** are locked against later refreshes. When you edit a single chapter, you choose whether to lock its volume.
+
+### Chapters only (no volumes)
+
+If volumes cause more trouble than they are worth, turn on **Settings → Media
+management → Chapters only (no volumes)**. Then:
+
+- File names never include a volume, whatever the naming templates say.
+- New downloads get no `Volume` tag in `ComicInfo.xml`.
+- Volume data from sources (MangaDex, MangaUpdates, VIZ, Wikipedia) is ignored,
+  and a refresh no longer opens **Volume mappings**.
+- **Issues** lists every archive that still has a Volume tag as *ComicInfo has a
+  Volume tag, but volumes are turned off*. Review the list, then use **Apply
+  recommended fixes** to remove just that tag. Whole-volume archives (files
+  that name no chapter) keep their tag.
+- To drop volumes from existing **file names**, use **Rename** on a series
+  (or the library rename in System → Cleanup): the preview shows each new name
+  before anything is changed.
+
+Nothing is deleted: the volume numbers already stored stay in the database,
+unused, so turning the setting off again brings the old behaviour back.
 
 ## Issues
 

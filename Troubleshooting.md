@@ -3,6 +3,14 @@
 Start with **System → Status** (health checks, disk space, Kavita scans) and
 **System → Logs**. Most problems below show up there first.
 
+## The disk on the Mangarr host fills up
+
+Each local image build leaves Docker build cache behind. Check with
+`docker system df` and clear it with
+`docker builder prune -f --keep-storage 2GB`. A Suwayomi container keeps a page
+cache per source under its `cache` folder; a source you no longer use can have
+its folder removed.
+
 ## A refresh or search takes a long time
 
 Each source call is limited to about 90 seconds, and sources are asked in
@@ -44,8 +52,9 @@ under **Settings → Sources** and test again later.
 ## A chapter is a single "not available" image
 
 Delete the file, then use **Scan Disk** on the series page so the chapter shows as
-missing again. Mangarr remembers placeholder pages once it has seen them on two
-chapters and refuses them after that. See
+missing again. Once a source has sent the same placeholder pages for two
+chapters, Mangarr refuses them from that source; **Forget** on System →
+Sources undoes that. See
 [Sources](Sources#when-a-download-fails).
 
 ## Suwayomi sources stop working
@@ -75,7 +84,22 @@ See [Integrations](Integrations#kavita).
 
 Kavita needs a volume in the filename or in `ComicInfo.xml`. Use a naming
 template with `{volume}` and **Rename**, or write missing volume tags from
-**Issues**. See [Library Management](Library-management#volumes).
+**Issues**. With **Chapters only** turned on, volumes are intentionally left
+out. See [Library Management](Library-management#volumes).
+
+## "Apply recommended fixes" takes hours
+
+Each fix rewrites the whole CBZ over the share, then the series' archives are
+read again to recheck them, so thousands of fixes take a long time. Nothing is
+logged while it runs; count the remaining issues to see progress. Issues whose
+recommendation changed since they were listed (for example old volume issues
+after turning on **Chapters only**) are skipped, not applied. Restarting
+Mangarr stops the job; the remaining issues stay listed.
+
+## "has the same ordered page images as chapter …"
+
+A source sent a chapter that is an exact copy of one you already have. See
+[Sources](Sources#duplicate-chapters).
 
 ## MangaDex login fails
 
