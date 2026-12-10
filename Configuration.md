@@ -129,6 +129,7 @@ monitor interval, backups) is set under **Settings** and stored in the database:
 
 - Sources, Suwayomi and MangaDex: [Sources](Sources)
 - Root folders, naming and volumes: [Library Management](Library-management)
+- The catalog, its extras setting and the MangaBaka snapshot: [Catalog](Mangarr-Catalog)
 - Kavita, webhooks and the API: [Integrations](Integrations)
 - qBittorrent and indexers: [Torrent Integration](Torrent-integration)
 - Proxies and image optimization: [Advanced Configuration](Advanced-configuration)

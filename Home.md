@@ -5,6 +5,7 @@
 - [Configuration](Configuration)
 - [Sources](Sources)
 - [Library management](Library-management)
+- [Mangarr Catalog](Mangarr-Catalog)
 - [Integrations](Integrations)
 - [Torrent integration](Torrent-integration)
 - [Advanced configuration](Advanced-configuration)

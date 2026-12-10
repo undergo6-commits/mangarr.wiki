@@ -99,7 +99,7 @@ assignments goes through the volume preview you confirm. See
 
 ## Which sources may add chapters
 
-Different sites often number the same release differently (split parts such as
+Different sites often number the same release differently (decimals such as
 154.1/154.2, episode numbering). **Settings → Media Management → New chapters
 come from** (also per series) decides which sources may create new chapter
 entries. With *MangaUpdates + each series' top source*, only MangaUpdates and
@@ -107,7 +107,9 @@ the series' numbering source (the linked source with the most whole chapters)
 add chapters; other sources supply chapters that are already listed.
 
 **System → Cleanup** finds chapters created earlier by inconsistent numbering;
-see [Library Management](Library-management#chapter-cleanup).
+see [Library Management](Library-management#chapter-cleanup). To match each
+site's releases to the right chapters, whatever their numbering, use the
+optional [Catalog](Mangarr-Catalog).
 
 ## Timeouts and slow sources
 
@@ -151,13 +153,30 @@ unblock it takes 5 new failures to block it again. **Retry selected** in
 Activity skips items from a source blocked for their series; retrying a single
 item still works.
 
+## Previewing a source's chapters
+
+In **Edit sources** on a series page, **Chapters** next to a linked source or
+a search result shows that entry's chapter list before you link it (or after):
+how many chapters it lists (whole, decimal, and decimals without their whole
+chapter), the first and last ten numbers, how many of the series' whole
+chapters it has, and the numbers the series doesn't have. A note sums it up:
+
+- **whole chapters** — numbers line up with the series;
+- **split** — many chapters are listed only as decimals (10.1, 10.2 without
+  10). Those stay decimal chapters and won't match whole-chapter files
+  (see [Missing whole chapters](Library-management#missing-whole-chapters));
+- **doesn't line up** — it lists fewer than half of the series' whole
+  chapters: different numbering, or the wrong series.
+
 ## When a download fails
 
 In **Activity**, **Retry selected** tries every selected failed item again from
 its own source, and **Try another source** re-queues each one from the next
-linked source that has the chapter. Retry selected skips items rejected for
-having another chapter's pages, since the same source would send the same pages
-again; use Try another source for those. Failures can also move to the next
+linked source that has the chapter. While **Reject duplicate chapters** is on,
+Retry selected skips items rejected for having another chapter's pages, since
+the same source would send the same pages again; use Try another source for
+those. With it off, those items are retried like any other failure and the
+download is kept. Failures can also move to the next
 source automatically (**Settings → Media Management → When a source fails a
 chapter**).
 
@@ -190,8 +209,8 @@ no longer read the series' other files to compare. Leave it on unless you have a
 reason to keep exact copies.
 
 If one source keeps producing these, block it for that series, or turn it off.
-Its leftover fractional chapters (split parts, whole volumes filed as "8.1",
-other translations) show up in **System → Cleanup**; review each series there
+Its leftover fractional chapters (its own decimal numbering, whole volumes filed
+as "8.1", other translations) show up in **System → Cleanup**; review each series there
 before **Delete files**, which deletes permanently.
 
 Once a newer download of the same chapter exists or the chapter is imported,

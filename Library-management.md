@@ -18,7 +18,9 @@ it won't re-download what's on disk.
 3. **Per-series tools** (on the series page):
    - **Scan Disk** — re-scan the folder and adopt any new files.
    - **Files** — see everything found, with unmatched files you can map to a
-     chapter by hand.
+     chapter by hand. With **Chapters only** on, each unmatched file has one
+     chapter box, filled in from its name; **Map** adds the chapter if the
+     series doesn't have it yet (an excluded chapter is never brought back).
    - **Rename** — preview and apply mangarr's naming convention
      (see [File naming](#file-naming)). Renaming **preserves the original
      format** (a `.cbr` stays `.cbr`), never overwrites an existing file, and
@@ -28,8 +30,14 @@ it won't re-download what's on disk.
      Titan`).
 
 Matching is filename-based and handles the usual variety: `Series - Ch. 12.cbz`,
-`Series ch. 12`, `Volume 03.cbr`, `Series v03 (2019).cbz`, whole-volume archives
-(which mark every chapter in that volume), and folders of loose images.
+`Series ch. 12`, `Vol.01 Chapter 001.cbz`, `Volume 03.cbr`, `Series v03 (2019).cbz`,
+whole-volume archives (which mark every chapter in that volume), and folders of
+loose images. A file with a chapter number in its name is matched by that number;
+the volume in its name doesn't matter. With **Chapters only** on, such a file is
+that chapter or nothing: it is never read as a whole-volume archive. A series
+with no source linked yet gets a chapter for every file named as a whole chapter,
+so its files match right away (a re-sync, which rebuilds the list from the
+sources, doesn't add chapters from disk).
 Library Import and Scan Disk also recognize existing PDFs. Use chapter or
 volume names such as `Series - Ch. 12.pdf`, `Series Ch. 12-15.pdf`, or
 `Series Vol. 03.pdf`. Mangarr keeps the original PDFs in place and marks
@@ -123,6 +131,12 @@ Add root folders under **Settings → Root Folders**. Each root folder can:
   when linking, and Match Check warns when that site uses a name the
   metadata entry doesn't know or no longer lists the series.
 
+Setting a series' root folder (series **Edit** or the bulk editor) creates the
+series' folder in it right away; the root folder itself is never created.
+Deleting a root folder that series still use asks first and says how many; those
+series are then left without a root folder and nothing is downloaded for them
+until you set a new one.
+
 **System → Status** shows the disk space of each root folder and warns when a
 root folder or network share is unavailable.
 
@@ -187,9 +201,9 @@ management → Chapters only (no volumes)**. Then:
   Volume tag, but volumes are turned off*. Review the list, then use **Apply
   recommended fixes** to remove just that tag. Whole-volume archives (files
   that name no chapter) keep their tag.
-- To drop volumes from existing **file names**, use **Rename** on a series
-  (or the library rename in System → Cleanup): the preview shows each new name
-  before anything is changed.
+- To drop volumes from existing **file names**, use **Rename** on a series,
+  or **System → Cleanup → Rename library** for every series at once: the
+  preview shows each new name before anything is changed.
 
 Nothing is deleted: the volume numbers already stored stay in the database,
 unused, so turning the setting off again brings the old behaviour back.
@@ -212,7 +226,7 @@ at a time keeps each batch short.
 ## Chapter cleanup
 
 **System → Cleanup** finds chapters that a source's own numbering added (for
-example split parts), based on the *New chapters come from* setting (see
+example its decimals), based on the *New chapters come from* setting (see
 [Sources](Sources#which-sources-may-add-chapters)).
 
 - Chapters without files can be removed in bulk.
@@ -220,6 +234,79 @@ example split parts), based on the *New chapters come from* setting (see
   deleting, Mangarr judges the series again; a file is deleted only when every
   chapter that uses it is part of the deletion, so shared volume archives are
   kept. Items that were kept or failed stay listed with the reason.
+
+Chapters added because a file on disk is named for them (see below) are
+kept here: a whole chapter with a file inside the series' range, or one a
+source lists while the series also has its decimals.
+
+### Releases (groups) on the series page
+
+Some sites host several releases of a series under one entry, each numbered
+its own way: one team numbers every release as a whole chapter, another uses
+decimals (3-1, 3-2), listed as 3.1 and 3.2. Mangarr keeps all of
+them and labels each chapter with its release in the **Release** column:
+
+- the group recorded when Mangarr downloaded the file, or
+- the one group the linked sources list for that number (Suwayomi sources and
+  MangaDex report groups; Weeb Central doesn't).
+
+Several groups listing one number, or none, shows as unknown. Each group gets
+its own color, and groups on **Settings → Media Management → Official
+releases** (or with "official" in the name) are tagged Official. When a series
+has more than one release, the buttons above the chapter list show each with
+its count; click one to see only its chapters.
+
+This is display only: nothing is skipped, chosen, renamed or written into
+files because of it, and file names stay as Kavita expects them.
+
+### Missing whole chapters
+
+Some sources list a chapter as decimals (10.1, 10.2) with no plain 10. Files
+named for the whole chapter (`Ch. 0010.cbz`) then can't match. Decimals are
+kept as their own chapters, because they are often extras, and a decimal on
+its own never adds a whole chapter (some series really start a chapter at
+10.1). A whole chapter is added only on real evidence:
+
+- a file explicitly named for it ("Ch." or "Chapter", with or without a volume
+  in the name), inside the range of chapters the series already has. Scan
+  Disk and library scans add these and match the files;
+- a linked source that lists it while the series has only its decimals, even
+  in "MangaUpdates + each series' top source" mode.
+
+**System → Cleanup → Missing whole chapters** finds every series this affects
+first, without changing anything: it lists the chapters each series would
+gain and the file that proves each one. **Add chapters to selected** then
+scans those series. Files on disk are not changed.
+
+### Retired source cleanup
+
+For a source you turned off that is still linked to series or still owns
+files Mangarr downloaded from it. Pick it in **System → Cleanup → Retired
+source cleanup** and click **Preview**; nothing changes until **Clean up
+selected**. The source's other releases (another team's numbering, its decimal
+numbering) are kept and labeled under Release. Only these go:
+
+- broken files: 0 bytes, or not a readable archive;
+- whole volumes it saved as one chapter: at least 3× the series' usual page
+  count (median of up to 12 of its other files) and 90+ pages. A series with
+  fewer than 3 other files isn't judged;
+- its links to the series.
+
+A deleted file's chapter is cleared so it is downloaded again from another
+source, or removed when it is a decimal that no enabled source lists. A file
+another chapter also uses is never deleted. Each series is checked again just
+before it is cleaned, and Kavita rescans it.
+
+### Rename library
+
+**System → Cleanup → Rename library** runs the series page's Rename across
+the whole library. **Preview renames** lists every series with files whose
+names don't match the naming template, with the number of files and an
+example; **Show all** lists every rename for a series, and names that are
+already taken are flagged (those files are skipped). **Rename selected** then
+renames the chosen series one at a time. Each series is planned again just
+before its files move, files are renamed in place, an existing file is never
+overwritten, nothing is deleted, and Kavita rescans each renamed series.
 
 The series page's **Clean up** finds duplicate or orphaned files for that
 series and deletes the ones you select.
